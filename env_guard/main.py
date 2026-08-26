@@ -2,6 +2,7 @@ import os
 import sys
 import io
 import typer
+from typing import Optional
 from rich.console import Console
 from rich.table import Table
 from rich.panel import Panel
@@ -10,7 +11,6 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-# Silence low-level AFC warning stream
 class WarningFilter(io.TextIOWrapper):
     def write(self, s):
         if "automatic function calling" in s or "Models.generate_content" in s:
@@ -19,28 +19,28 @@ class WarningFilter(io.TextIOWrapper):
 
 sys.stderr = WarningFilter(sys.stderr.buffer)
 
+# Create main Typer instance
 app = typer.Typer(help="Env Guard CLI tool")
 console = Console()
 
 def get_valid_api_key(api_key: str = None) -> str:
-    """Retrieves API key from argument, environment, or interactive prompt."""
     key = api_key or os.getenv("GEMINI_API_KEY")
-    
     if not key:
         console.print("[bold yellow]🔑 Gemini API Key required for AI audit.[/bold yellow]")
         key = typer.prompt("Please enter your Gemini API Key", hide_input=True)
-    
     os.environ["GEMINI_API_KEY"] = key
     return key
 
-@app.command("check")
+@app.command(name="check")
 def check(
     target_dir: str = typer.Argument(".", help="Directory to scan"),
-    api_key: str = typer.Option(None, "--api-key", "-k", help="Gemini API Key")
+    api_key: Optional[str] = typer.Option(None, "--api-key", "-k", help="Gemini API Key")
 ):
     """Scans the project directory for missing variables and exposed secrets."""
+    typer.echo(f"Scanning directory: {target_dir}")
     console.print("\n[bold cyan]🔍 Running local code scans...[/bold cyan]")
     
+    # Absolute package imports so both module and CLI mode work cleanly
     from env_guard.parsers.code_scanner import scan_project_for_env_vars
     from env_guard.parsers.secret_checker import scan_for_secrets
     
@@ -48,7 +48,6 @@ def check(
     secrets_found = scan_for_secrets(target_dir)
     missing_vars = [var for var in referenced_vars if var not in os.environ]
 
-    # Diagnostics Table
     table = Table(title="Env Guard Diagnostics", show_lines=True, header_style="bold magenta")
     table.add_column("Category", style="bold yellow")
     table.add_column("Details", style="white")
@@ -68,7 +67,6 @@ def check(
 
     console.print(table)
 
-    # API Key Retrieval & AI Audit
     user_key = get_valid_api_key(api_key)
 
     with console.status("[bold magenta]🤖 Running CrewAI Auditor Analysis...[/bold magenta]", spinner="dots"):
@@ -76,7 +74,6 @@ def check(
             from env_guard.crew.audit_crew import run_agent_audit
             advice = run_agent_audit(missing_vars, secrets_found)
             
-            # Format raw agent text into styled Markdown inside a Rich Panel
             formatted_advice = Markdown(str(advice))
             panel = Panel(
                 formatted_advice,
