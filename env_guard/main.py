@@ -34,6 +34,7 @@ def get_valid_api_key(api_key: str = None) -> str:
     
     os.environ["GEMINI_API_KEY"] = key
     return key
+    
 @app.command(name="check")
 def check(
     target_dir: str = typer.Argument(".", help="Directory to scan"),
