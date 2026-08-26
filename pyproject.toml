@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "env-guard"
+version = "0.1.0"
+description = "A CLI tool to audit projects for missing env vars and exposed secrets"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "typer>=0.9.0",
+    "rich>=13.0.0",
+    "crewai>=0.1.0",
+    "google-genai",
+    "python-dotenv"
+]
+
+# This registers the executable command line keyword!
+[project.scripts]
+env-guard = "main:app"

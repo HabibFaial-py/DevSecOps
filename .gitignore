@@ -1,0 +1,27 @@
+# Secret & Environment Files (CRITICAL: Never commit these!)
+.env
+.env.local
+.env.*
+!.env.example
+
+# Virtual Environments
+venv/
+.venv/
+ENV/
+env/
+
+# Python Cache & Build Artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+eggs/
+*.egg
+
+# IDE & OS Specific Files
+.vscode/
+.idea/
+.DS_Store
+*.swp
