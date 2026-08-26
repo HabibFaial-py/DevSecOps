@@ -18,4 +18,4 @@ dependencies = [
 
 # This registers the executable command line keyword!
 [project.scripts]
-env-guard = "main:app"
+env-guard = "env_guard.main:app"
