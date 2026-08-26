@@ -24,13 +24,16 @@ app = typer.Typer(help="Env Guard CLI tool")
 console = Console()
 
 def get_valid_api_key(api_key: str = None) -> str:
+    """Retrieves API key from argument, environment, or interactive prompt."""
     key = api_key or os.getenv("GEMINI_API_KEY")
+    
     if not key:
         console.print("[bold yellow]🔑 Gemini API Key required for AI audit.[/bold yellow]")
-        key = typer.prompt("Please enter your Gemini API Key", hide_input=True)
+        # Set hide_input=False so terminal paste works cleanly without freezing
+        key = typer.prompt("Please enter your Gemini API Key", hide_input=False)
+    
     os.environ["GEMINI_API_KEY"] = key
     return key
-
 @app.command(name="check")
 def check(
     target_dir: str = typer.Argument(".", help="Directory to scan"),
