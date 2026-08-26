@@ -36,4 +36,8 @@ Install globally using `pip`:
 
 ```bash
 pip install git+[https://github.com/YOUR-USERNAME/env-guard.git](https://github.com/YOUR-USERNAME/env-guard.git)
+```
+To Run CrewAI + Gemini Scan
+```bash
 env-guard . --api-key YOUR_GEMINI_API_KEY
+```
