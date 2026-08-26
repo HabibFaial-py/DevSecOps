@@ -36,3 +36,4 @@ Install globally using `pip`:
 
 ```bash
 pip install git+[https://github.com/YOUR-USERNAME/env-guard.git](https://github.com/YOUR-USERNAME/env-guard.git)
+env-guard . --api-key YOUR_GEMINI_API_KEY
